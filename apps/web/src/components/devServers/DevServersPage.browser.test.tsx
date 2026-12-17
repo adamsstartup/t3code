@@ -44,7 +44,7 @@ vi.mock(
     ({
       useHiddenThreadKeys: () => mocks.hiddenThreadKeys,
       useProjects: () => fixtures.projects,
-      useThreadShells: () => fixtures.threads,
+      useEveryThreadShell: () => fixtures.threads,
     }) as never,
 );
 vi.mock(import("~/state/device"), async () => {

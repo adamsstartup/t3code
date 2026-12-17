@@ -327,7 +327,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
           <SidebarUtilityItem
             icon={<ServerIcon />}
-            label={gt("Dev servers", { $context: "sidebar link to the list of dev servers" })}
+            label={gt({ context: "sidebar link to the list of dev servers" })`Dev servers`}
             onClick={handleDevServersClick}
           />
           {!hiddenEntries.includes("usage") ? (

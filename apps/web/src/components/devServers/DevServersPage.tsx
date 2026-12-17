@@ -30,6 +30,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { useNavigate } from "@tanstack/react-router";
+import { T, useGT } from "gt-react";
 import { useEffectEvent, useLayoutEffect, useState } from "react";
 
 import { isElectron } from "~/env";
@@ -43,7 +44,7 @@ import {
   NO_DEVICE_PROBE_ATOM,
   useDeviceState,
 } from "~/state/device";
-import { useHiddenThreadKeys, useProjects, useThreadShells } from "~/state/entities";
+import { useHiddenThreadKeys, useProjects, useEveryThreadShell } from "~/state/entities";
 import { useEnvironment, useEnvironments } from "~/state/environments";
 import { previewEnvironment } from "~/state/preview";
 import { useEnvironmentScope } from "~/state/session";
@@ -85,6 +86,7 @@ function rememberStartThread(projectKey: string, threadId: ThreadId) {
 }
 
 export function DevServersPage() {
+  const gt = useGT();
   const navigate = useNavigate();
   const { environments, isReady } = useEnvironments();
   const loaded = environments.filter((environment) => environment.serverConfig !== null);
@@ -114,7 +116,7 @@ export function DevServersPage() {
       return next;
     });
 
-  const runBusy = <T,>(key: string, action: () => Promise<T>) => {
+  const runBusy = <Result,>(key: string, action: () => Promise<Result>) => {
     setBusyKeys((current) => new Set(current).add(key));
     return action().finally(() =>
       setBusyKeys((current) => {
@@ -133,7 +135,7 @@ export function DevServersPage() {
       stopServer({ environmentId, input: { pid, port: server.port } }),
     );
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      reportFailure("Could not stop server", squashAtomCommandFailure(result));
+      reportFailure(gt`Could not stop server`, squashAtomCommandFailure(result));
     }
   };
 
@@ -147,7 +149,7 @@ export function DevServersPage() {
       }),
     );
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      reportFailure("Could not shut down device", squashAtomCommandFailure(result));
+      reportFailure(gt`Could not shut down device`, squashAtomCommandFailure(result));
     }
   };
 
@@ -162,9 +164,11 @@ export function DevServersPage() {
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden bg-background">
         <WorkspacePageHeader electron={isElectron} className="relative bg-background">
-          <WorkspaceBreadcrumb ariaLabel="Dev servers breadcrumb">
+          <WorkspaceBreadcrumb ariaLabel={gt`Dev servers breadcrumb`}>
             <WorkspaceBreadcrumbItem current>
-              <h1 className="truncate">Dev servers</h1>
+              <h1 className="truncate">
+                <T context="title of the page listing dev servers">Dev servers</T>
+              </h1>
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
         </WorkspacePageHeader>
@@ -218,7 +222,7 @@ function DevServersEnvironmentSource(props: {
       : NO_DEVICE_PROBE_ATOM,
   );
   const allProjects = useProjects();
-  const allThreadShells = useThreadShells();
+  const allThreadShells = useEveryThreadShell();
   const hiddenThreadKeys = useHiddenThreadKeys();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const settings = useEnvironmentSettings(environmentId);

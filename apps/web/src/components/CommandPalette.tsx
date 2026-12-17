@@ -2119,7 +2119,7 @@ function OpenCommandPaletteDialog(props: {
       "stop",
       "kill",
     ],
-    title: "Open dev servers",
+    title: gt`Open dev servers`,
     icon: <ServerIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/dev-servers" });

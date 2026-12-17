@@ -257,6 +257,7 @@
   "apps/web/src/components/chat/useTimelineRewind.browser.test.tsx",
   "apps/web/src/components/desktop/DesktopWebLinkCoordinator.browser.test.tsx",
   "apps/web/src/components/desktop/SnapShotCoordinator.browser.test.ts",
+  "apps/web/src/components/devServers/DevServersPage.browser.test.tsx",
   "apps/web/src/components/device/DevicePanel.browser.test.tsx",
   "apps/web/src/components/device/DeviceStreamView.browser.test.tsx",
   "apps/web/src/components/device/useDeviceControls.browser.test.tsx",

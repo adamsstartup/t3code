@@ -161,6 +161,15 @@ export function usePaletteThreadShells(): ReadonlyArray<EnvironmentThreadShell> 
   return useAtomValue(paletteThreadShellsAtom);
 }
 
+// Only the dev servers page reads this. A server keeps its thread's title while a tag filter hides
+// that thread, so the list is the complete one.
+const everyThreadShellAtom = quietThreadShellList(environmentThreadShells.threadShellsAtom);
+
+/** Every thread shell, hidden ones included, held through streaming ticks while mounted. */
+export function useEveryThreadShell(): ReadonlyArray<EnvironmentThreadShell> {
+  return useAtomValue(everyThreadShellAtom);
+}
+
 export function useAllEnvironmentShellsBootstrapped(): boolean {
   return useAtomValue(allEnvironmentShellsBootstrappedAtom);
 }

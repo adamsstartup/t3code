@@ -8,6 +8,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
+import { T, useGT } from "gt-react";
 import { LoaderCircleIcon, PlayIcon, PowerIcon, ServerIcon, SquareIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -86,9 +87,13 @@ export function DevServersView(props: DevServersViewProps) {
   return (
     <div className="flex flex-col gap-8">
       {sections.some(sectionHasRunning) ? null : !settled ? (
-        <p className="text-muted-foreground text-sm">Loading…</p>
+        <p className="text-muted-foreground text-sm">
+          <T>Loading…</T>
+        </p>
       ) : sections.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No environment is connected.</p>
+        <p className="text-muted-foreground text-sm">
+          <T>No environment is connected.</T>
+        </p>
       ) : (
         <DevServersEmptyState />
       )}
@@ -111,9 +116,11 @@ function DevServersEmptyState() {
         <EmptyMedia variant="icon">
           <ServerIcon />
         </EmptyMedia>
-        <EmptyTitle>Nothing running that T3 Code started</EmptyTitle>
+        <EmptyTitle>
+          <T>Nothing running that T3 Code started</T>
+        </EmptyTitle>
         <EmptyDescription>
-          Only servers that T3 Code threads and terminals started are listed.
+          <T>Only servers that T3 Code threads and terminals started are listed.</T>
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -126,6 +133,7 @@ function DevServersSectionBody(
     readonly showLabel: boolean;
   },
 ) {
+  const gt = useGT();
   const { section, showLabel, ...actions } = props;
   const startProjects = section.canStart ? section.projects : [];
   const showAddScriptsHint = section.canStart && section.projects.length === 0;
@@ -136,14 +144,14 @@ function DevServersSectionBody(
         <h2 className="font-semibold text-base text-foreground">{section.label}</h2>
       ) : null}
       {section.serverGroups.length > 0 ? (
-        <Region title="Servers">
+        <Region title={gt({ context: "heading above running dev servers" })`Servers`}>
           {section.serverGroups.map((group) => (
             <ServerGroup key={group.key} group={group} section={section} {...actions} />
           ))}
         </Region>
       ) : null}
       {section.devices.length > 0 ? (
-        <Region title="Devices">
+        <Region title={gt({ context: "heading above running simulators and emulators" })`Devices`}>
           <ul className="m-0 flex list-none flex-col divide-y rounded-lg border p-0">
             {section.devices.map((device) => (
               <DeviceRow
@@ -157,15 +165,15 @@ function DevServersSectionBody(
         </Region>
       ) : null}
       {startProjects.length > 0 ? (
-        <Region title="Start">
+        <Region title={gt({ context: "heading above scripts the user can start" })`Start`}>
           {startProjects.map((project) => (
             <StartProject key={project.key} project={project} {...actions} />
           ))}
         </Region>
       ) : showAddScriptsHint ? (
-        <Region title="Start">
+        <Region title={gt({ context: "heading above scripts the user can start" })`Start`}>
           <p className="text-muted-foreground text-sm">
-            Add project scripts in Settings to start them from here.{" "}
+            <T>Add project scripts in Settings to start them from here.</T>{" "}
             <EditScriptsLink projectKey={undefined} />
           </p>
         </Region>
@@ -191,13 +199,14 @@ function ServerGroup(
     readonly section: DevServersEnvironmentSection;
   },
 ) {
+  const gt = useGT();
   const { group, section } = props;
   return (
     <div className="flex flex-col rounded-lg border">
       <div className="flex min-w-0 flex-col border-b px-3 py-2">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="truncate font-medium text-sm">
-            {group.threadTitle ?? "Thread not loaded"}
+            {group.threadTitle ?? gt`Thread not loaded`}
           </span>
           {group.threadTitle === null ? (
             <Tooltip>
@@ -235,7 +244,12 @@ function ServerGroup(
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-medium text-sm">localhost:{server.port}</span>
                 <span className="truncate text-muted-foreground text-xs">
-                  {[row.ownerKind === "agent" ? "Agent" : "Terminal", server.processName]
+                  {[
+                    row.ownerKind === "agent"
+                      ? gt({ context: "what started a dev server" })`Agent`
+                      : gt({ context: "what started a dev server" })`Terminal`,
+                    server.processName,
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
@@ -247,7 +261,7 @@ function ServerGroup(
                       <Button
                         size="icon-xs"
                         variant="ghost-destructive"
-                        aria-label={`Stop localhost:${server.port}`}
+                        aria-label={gt`Stop ${{ address: `localhost:${server.port}` }}`}
                         disabled={busy}
                         onClick={() => props.onStopServer(section.environmentId, server)}
                       />
@@ -259,7 +273,9 @@ function ServerGroup(
                       <SquareIcon aria-hidden className="size-3 fill-current" />
                     )}
                   </TooltipTrigger>
-                  <TooltipPopup side="left">Stop server</TooltipPopup>
+                  <TooltipPopup side="left">
+                    <T>Stop server</T>
+                  </TooltipPopup>
                 </Tooltip>
               ) : null}
             </li>
@@ -276,6 +292,7 @@ function DeviceRow(
     readonly section: DevServersEnvironmentSection;
   },
 ) {
+  const gt = useGT();
   const { device, section } = props;
   const busy = props.busyKeys.has(devServersDeviceKey(section.environmentId, device));
   const PlatformIcon = device.platform === "ios" ? AppleIcon : AndroidIcon;
@@ -292,7 +309,7 @@ function DeviceRow(
         <Button
           size="xs"
           variant="outline"
-          aria-label={`Shut down ${device.name}`}
+          aria-label={gt`Shut down ${{ device: device.name }}`}
           disabled={busy}
           onClick={() => props.onShutdownDevice(section.environmentId, device)}
         >
@@ -301,7 +318,7 @@ function DeviceRow(
           ) : (
             <PowerIcon aria-hidden />
           )}
-          Shut down
+          <T context="verb, turns off a simulator or emulator">Shut down</T>
         </Button>
       ) : null}
     </li>
@@ -309,6 +326,7 @@ function DeviceRow(
 }
 
 function StartProject(props: DevServersActions & { readonly project: StartProjectSection }) {
+  const gt = useGT();
   const { project } = props;
   const { targetThreadId } = project;
   const target = project.threads.find((thread) => thread.threadId === targetThreadId);
@@ -328,7 +346,7 @@ function StartProject(props: DevServersActions & { readonly project: StartProjec
             <SelectTrigger
               size="sm"
               className="w-56 max-w-1/2 shrink"
-              aria-label={`Thread to start ${project.projectName} scripts in`}
+              aria-label={gt`Thread to start ${{ project: project.projectName }} scripts in`}
             >
               <SelectValue>{target?.title}</SelectValue>
             </SelectTrigger>
@@ -351,7 +369,7 @@ function StartProject(props: DevServersActions & { readonly project: StartProjec
       </div>
       {targetThreadId === null ? (
         <p className="border-b px-3 py-2 text-muted-foreground text-xs">
-          Open a thread in this project to start scripts
+          <T>Open a thread in this project to start scripts</T>
         </p>
       ) : null}
       <ul className="m-0 flex list-none flex-col divide-y p-0">
@@ -366,14 +384,14 @@ function StartProject(props: DevServersActions & { readonly project: StartProjec
             <Button
               size="xs"
               variant="outline"
-              aria-label={`Start ${script.name} in ${project.projectName}`}
+              aria-label={gt`Start ${{ script: script.name }} in ${{ project: project.projectName }}`}
               disabled={targetThreadId === null}
               onClick={() => {
                 if (targetThreadId !== null) props.onStartScript(project, script, targetThreadId);
               }}
             >
               <PlayIcon aria-hidden />
-              Start
+              <T context="verb, runs a script">Start</T>
             </Button>
           </li>
         ))}
@@ -392,7 +410,7 @@ function EditScriptsLink(props: { readonly projectKey: string | undefined }) {
         <Link to="/settings/projects" search={{ project: props.projectKey, machine: undefined }} />
       }
     >
-      Edit scripts
+      <T>Edit scripts</T>
     </Button>
   );
 }
